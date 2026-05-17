@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENCDM 2014 — Analyse des Quintiles de Dépenses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:#080e1c; --navy-mid:#0f1929; --navy-card:#131f35; --navy-brd:#1c2e4a;
+      --gold:#c8923a; --gold-lt:#e6b468; --gold-dim:rgba(200,146,58,0.13);
+      --teal:#1d7070; --teal-lt:#28b5b5;
+      --text-1:#edf1f9; --text-2:#8899b8; --text-3:#445068;
+      --q1:#bf3b2c; --q2:#d07228; --q3:#a89c1c; --q4:#267d55; --q5:#2060a0;
+      --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text-1);min-height:100vh;overflow-x:hidden}
+    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--navy)}::-webkit-scrollbar-thumb{background:var(--navy-brd);border-radius:2px}
+
+    /* ═══ LANDING ═══ */
+    #landing{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+    #landing.exit{opacity:0;transform:translateY(-40px);pointer-events:none}
+    #bg-canvas{position:absolute;inset:0;z-index:0}
+    #landing::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,transparent 30%,rgba(8,14,28,.72) 100%);z-index:1;pointer-events:none}
+    .landing-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2rem;max-width:860px}
+
+    .eyebrow{display:inline-flex;align-items:center;gap:.6rem;font-size:.68rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(200,146,58,.3);background:rgba(200,146,58,.07);padding:.4rem 1rem;border-radius:99px;margin-bottom:2rem;opacity:0;animation:fadeUp .7s .2s var(--ease-out) forwards}
+    .eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+    .hero-title{font-family:'Playfair Display',serif;font-size:clamp(2.6rem,7vw,5.2rem);font-weight:900;line-height:1.06;color:var(--text-1);margin-bottom:.5rem;opacity:0;animation:fadeUp .9s .4s var(--ease-out) forwards}
+    .hero-title em{font-style:italic;color:var(--gold)}
+    .hero-sub-line{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,3.5vw,2.6rem);font-weight:400;font-style:italic;color:var(--text-2);margin-bottom:2rem;opacity:0;animation:fadeUp .9s .55s var(--ease-out) forwards}
+    .hero-desc{font-size:.93rem;color:var(--text-2);line-height:1.7;max-width:540px;margin-bottom:3rem;opacity:0;animation:fadeUp .9s .7s var(--ease-out) forwards}
+
+    .stat-strip{display:flex;gap:0;border:1px solid var(--navy-brd);border-radius:12px;overflow:hidden;margin-bottom:3rem;background:rgba(19,31,53,.75);backdrop-filter:blur(10px);opacity:0;animation:fadeUp .9s .85s var(--ease-out) forwards}
+    .stat-item{padding:1rem 1.8rem;border-right:1px solid var(--navy-brd);text-align:center}
+    .stat-item:last-child{border-right:none}
+    .stat-val{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:700;color:var(--gold);display:block;line-height:1}
+    .stat-lbl{font-size:.63rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);margin-top:4px;display:block}
+
+    .cta-btn{position:relative;display:inline-flex;align-items:center;gap:.8rem;padding:1rem 2.2rem;font-family:'DM Sans',sans-serif;font-size:.93rem;font-weight:700;letter-spacing:.03em;color:#080e1c;background:linear-gradient(135deg,var(--gold-lt) 0%,var(--gold) 60%,#9a6e22 100%);border:none;border-radius:10px;cursor:pointer;transition:transform .25s var(--ease-out),box-shadow .25s ease;overflow:hidden;opacity:0;animation:fadeUp .9s 1s var(--ease-out) forwards}
+    .cta-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent)}
+    .cta-btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 40px rgba(200,146,58,.35)}
+    .cta-btn:active{transform:translateY(-1px) scale(.99)}
+    .cta-arrow{font-size:1.1rem;transition:transform .2s ease}
+    .cta-btn:hover .cta-arrow{transform:translateX(4px)}
+
+    .scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);z-index:2;opacity:0;animation:fadeIn 1s 1.8s ease forwards}
+    .scroll-bar{width:1px;height:38px;background:linear-gradient(to bottom,var(--navy-brd),transparent)}
+    .q-legend{position:absolute;bottom:0;left:0;right:0;display:flex;height:3px;z-index:2;opacity:0;animation:fadeIn 1s 1.5s ease forwards}
+    .q-legend div{flex:1}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+    /* ═══ DASHBOARD ═══ */
+    #dashboard{opacity:0;pointer-events:none;transition:opacity .7s .3s var(--ease-out);min-height:100vh}
+    #dashboard.visible{opacity:1;pointer-events:auto}
+    #dashboard::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 80% 50% at 5% 0%,rgba(200,146,58,.055) 0%,transparent 55%),radial-gradient(ellipse 60% 50% at 95% 100%,rgba(29,112,112,.065) 0%,transparent 55%),repeating-linear-gradient(45deg,transparent,transparent 60px,rgba(255,255,255,.01) 60px,rgba(255,255,255,.01) 61px);pointer-events:none}
+
+    .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:.85rem 2rem;background:rgba(8,14,28,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--navy-brd)}
+    .topbar-brand{display:flex;align-items:center;gap:.85rem}
+    .topbar-logo{width:32px;height:32px;flex-shrink:0}
+    .topbar-title{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700}
+    .topbar-sub{font-size:.62rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+    .topbar-badges{display:flex;gap:.45rem;flex-wrap:wrap}
+    .tbadge{font-size:.63rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:.27rem .6rem;border-radius:99px;background:var(--navy-card);border:1px solid var(--navy-brd);color:var(--text-2)}
+    .tbadge.gold{background:var(--gold-dim);border-color:rgba(200,146,58,.3);color:var(--gold-lt)}
+    .back-btn{font-size:.73rem;font-weight:500;color:var(--text-2);background:none;border:1px solid var(--navy-brd);padding:.33rem .75rem;border-radius:6px;cursor:pointer;transition:all .2s}
+    .back-btn:hover{border-color:var(--gold);color:var(--gold-lt)}
+
+    .dash-body{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:1.8rem 2rem 4rem;display:grid;grid-template-columns:1fr 355px;gap:1.4rem;align-items:start}
+    @media(max-width:920px){.dash-body{grid-template-columns:1fr}}
+
+    .card{background:var(--navy-card);border:1px solid var(--navy-brd);border-radius:14px;padding:1.5rem;margin-bottom:1.2rem;position:relative;overflow:hidden;transition:border-color .25s}
+    .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 50%,transparent);opacity:0;transition:opacity .25s}
+    .card:hover{border-color:rgba(200,146,58,.22)}
+    .card:hover::before{opacity:1}
+    .card-hd{display:flex;align-items:center;gap:.7rem;margin-bottom:1.2rem}
+    .card-ic{width:30px;height:30px;border-radius:7px;background:var(--gold-dim);border:1px solid rgba(200,146,58,.18);display:flex;align-items:center;justify-content:center;font-size:.86rem;flex-shrink:0}
+    .card-ttl{font-size:.67rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+    .card-sub{font-size:.7rem;color:var(--text-3);margin-top:2px}
+
+    .tabs{display:flex;gap:.33rem;flex-wrap:wrap;margin-bottom:1.1rem}
+    .tab{font-size:.69rem;font-weight:500;padding:.32rem .72rem;border-radius:99px;border:1px solid var(--navy-brd);background:transparent;color:var(--text-2);cursor:pointer;transition:all .2s}
+    .tab.active,.tab:hover{background:var(--gold-dim);border-color:rgba(200,146,58,.3);color:var(--gold-lt)}
+    .tab-panel{display:none}
+    .tab-panel.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:.7rem}
+
+    .field{display:flex;flex-direction:column;gap:.3rem}
+    .field label{font-size:.67rem;font-weight:500;color:var(--text-3);letter-spacing:.04em}
+    .field input,.field select{background:rgba(8,14,28,.7);border:1px solid var(--navy-brd);border-radius:7px;padding:.44rem .63rem;color:var(--text-1);font-family:'DM Mono',monospace;font-size:.79rem;transition:border-color .2s,box-shadow .2s;width:100%}
+    .field input:focus,.field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,146,58,.1)}
+    .field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23445068' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:1.8rem;cursor:pointer}
+
+    .predict-btn{width:100%;padding:.93rem;margin-top:.3rem;background:linear-gradient(135deg,var(--gold-lt) 0%,var(--gold) 55%,#9a6e22 100%);color:#080e1c;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:.03em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;transition:transform .2s var(--ease-out),box-shadow .2s;position:relative;overflow:hidden}
+    .predict-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent)}
+    .predict-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(200,146,58,.3)}
+    .predict-btn:active{transform:translateY(0)}
+    .predict-btn:disabled{background:var(--navy-brd);color:var(--text-3);transform:none;box-shadow:none;cursor:not-allowed}
+    .spin{width:14px;height:14px;border:2px solid rgba(0,0,0,.15);border-top-color:#080e1c;border-radius:50%;animation:spin .7s linear infinite;display:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .right-panel{position:sticky;top:calc(54px + 1.8rem)}
+    .empty-state{background:var(--navy-card);border:1px solid var(--navy-brd);border-radius:14px;padding:2.4rem 1.5rem;text-align:center}
+    .empty-orb{width:52px;height:52px;border-radius:50%;background:var(--gold-dim);border:1px solid rgba(200,146,58,.2);display:flex;align-items:center;justify-content:center;font-size:1.35rem;margin:0 auto .9rem}
+    .empty-ttl{font-family:'Playfair Display',serif;font-size:.95rem;margin-bottom:.4rem}
+    .empty-txt{font-size:.75rem;color:var(--text-2);line-height:1.6}
+
+    .result-card{background:var(--navy-card);border:1px solid var(--navy-brd);border-radius:14px;overflow:hidden;display:none;animation:slideUp .5s var(--ease-spring)}
+    @keyframes slideUp{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+    .result-hero{padding:1.5rem 1.5rem 1.1rem 1.9rem;border-bottom:1px solid var(--navy-brd);position:relative}
+    .result-accent{position:absolute;left:0;top:0;bottom:0;width:4px;transition:background .4s}
+    .result-qnum{font-family:'Playfair Display',serif;font-size:4rem;font-weight:900;line-height:1;transition:color .4s}
+    .result-qlabel{font-size:.97rem;font-weight:600;margin-bottom:.33rem;transition:color .4s}
+    .result-qdesc{font-size:.75rem;color:var(--text-2);line-height:1.55}
+
+    .conf-row{display:flex;align-items:center;gap:.95rem;padding:.95rem 1.4rem;border-bottom:1px solid var(--navy-brd)}
+    .ring-wrap{position:relative;flex-shrink:0}
+    .ring-svg{transform:rotate(-90deg)}
+    .ring-bg{fill:none;stroke:var(--navy-brd);stroke-width:6}
+    .ring-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .9s var(--ease-out),stroke .4s}
+    .ring-lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .ring-pct{font-family:'DM Mono',monospace;font-size:1rem;font-weight:500;line-height:1}
+    .ring-sub{font-size:.55rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em}
+    .conf-info .ci-ttl{font-size:.62rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:3px}
+    .conf-info .ci-val{font-size:.83rem;font-weight:600}
+    .conf-info .ci-note{font-size:.68rem;color:var(--text-3);margin-top:3px;line-height:1.4}
+
+    .prob-wrap{padding:.95rem 1.4rem 1.3rem}
+    .prob-ttl{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:.7rem}
+    .prob-row{display:grid;grid-template-columns:20px 1fr 38px;align-items:center;gap:.52rem;margin-bottom:.48rem}
+    .prob-q{font-family:'DM Mono',monospace;font-size:.67rem;font-weight:500;color:var(--text-3)}
+    .prob-q.hl{color:var(--text-1);font-weight:700}
+    .bar-trk{height:5px;background:rgba(255,255,255,.04);border-radius:99px;overflow:hidden}
+    .bar-fil{height:100%;border-radius:99px;transition:width .8s var(--ease-out);width:0}
+    .prob-pct{font-family:'DM Mono',monospace;font-size:.67rem;color:var(--text-2);text-align:right}
+
+    .legend-card{background:var(--navy-card);border:1px solid var(--navy-brd);border-radius:14px;padding:1.15rem 1.35rem;margin-top:1.1rem}
+    .legend-ttl{font-size:.6rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:.82rem}
+    .legend-row{display:flex;align-items:center;gap:.65rem;margin-bottom:.42rem;font-size:.72rem}
+    .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .legend-name{color:var(--text-2);flex:1}
+    .legend-range{font-family:'DM Mono',monospace;font-size:.61rem;color:var(--text-3)}
+
+    .upload-zone{border:1.5px dashed var(--navy-brd);border-radius:12px;padding:1.25rem;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+    .upload-zone:hover{border-color:var(--gold);background:var(--gold-dim)}
+    .upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+    .upload-ico{font-size:1.45rem;margin-bottom:.42rem}
+    .upload-txt{font-size:.76rem;font-weight:500;color:var(--text-2)}
+    .upload-hint{font-size:.66rem;color:var(--text-3)}
+    .upload-fname{display:none;margin-top:.65rem;font-size:.7rem;color:var(--gold-lt);font-family:'DM Mono',monospace}
+    .sample-lnk{font-size:.68rem;color:var(--gold);background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:.3rem;margin-top:.65rem;transition:color .2s}
+    .sample-lnk:hover{color:var(--gold-lt)}
+
+    .batch-res{display:none;margin-top:1.05rem}
+    .batch-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem}
+    .batch-cnt{font-size:.68rem;color:var(--text-3);font-weight:500}
+    .export-btn{font-size:.66rem;font-weight:600;padding:.3rem .72rem;background:var(--navy-card);border:1px solid var(--navy-brd);border-radius:5px;color:var(--text-2);cursor:pointer;transition:all .2s}
+    .export-btn:hover{border-color:var(--gold);color:var(--gold-lt)}
+    .tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--navy-brd)}
+    table.btbl{width:100%;border-collapse:collapse;font-size:.74rem}
+    .btbl th{background:rgba(8,14,28,.6);color:var(--text-3);font-size:.6rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.62rem .8rem;text-align:left;border-bottom:1px solid var(--navy-brd);white-space:nowrap}
+    .btbl td{padding:.52rem .8rem;border-bottom:1px solid rgba(28,46,74,.5);vertical-align:middle;color:var(--text-2)}
+    .btbl tr:last-child td{border-bottom:none}
+    .btbl tr:hover td{background:rgba(200,146,58,.022)}
+    .qpill{display:inline-flex;align-items:center;gap:.33rem;padding:.2rem .62rem;border-radius:99px;font-size:.67rem;font-weight:700;color:#fff;white-space:nowrap}
+    .qdot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4)}
+    .mini-bars{display:flex;flex-direction:column;gap:2.5px;min-width:82px}
+    .mini-r{display:flex;align-items:center;gap:3px}
+    .mini-lbl{font-family:'DM Mono',monospace;font-size:.57rem;color:var(--text-3);width:16px}
+    .mini-trk{flex:1;height:3px;background:rgba(255,255,255,.04);border-radius:2px;overflow:hidden}
+    .mini-fil{height:100%;border-radius:2px}
+
+    .stat-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:.62rem;margin-bottom:1.05rem}
+    .stat-chip{background:rgba(8,14,28,.5);border:1px solid var(--navy-brd);border-radius:8px;padding:.62rem .75rem;text-align:center}
+    .sc-v{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold)}
+    .sc-l{font-size:.57rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+
+    .err-toast{display:none;background:rgba(191,59,44,.1);border:1px solid rgba(191,59,44,.28);border-radius:8px;padding:.72rem .95rem;color:#e05a4a;font-size:.77rem;margin-top:.72rem}
+    .dash-footer{position:relative;z-index:1;text-align:center;padding:1.8rem 2rem;font-size:.66rem;color:var(--text-3);border-top:1px solid var(--navy-brd)}
+  </style>
+</head>
+<body>
+
+<!-- ═══ LANDING ═══ -->
+<div id="landing">
+  <canvas id="bg-canvas"></canvas>
+  <div class="landing-inner">
+    <div class="eyebrow">
+      <div class="eyebrow-dot"></div>
+      Haut-Commissariat au Plan · Maroc 2014
+    </div>
+    <h1 class="hero-title">Analyse des <em>Quintiles</em><br>de Dépenses des Ménages</h1>
+    <div class="hero-sub-line">Enquête Nationale sur la Consommation et les Dépenses</div>
+    <p class="hero-desc">Un système de classification par machine learning pour prédire le quintile de dépenses d'un ménage marocain, fondé sur la loi d'Engel et les données ENCDM&nbsp;2014 du HCP.</p>
+    <div class="stat-strip">
+      <div class="stat-item"><span class="stat-val">15&thinsp;970</span><span class="stat-lbl">Ménages</span></div>
+      <div class="stat-item"><span class="stat-val">59,6%</span><span class="stat-lbl">Précision exacte</span></div>
+      <div class="stat-item"><span class="stat-val">90%</span><span class="stat-lbl">Précision adjacente</span></div>
+      <div class="stat-item"><span class="stat-val">48</span><span class="stat-lbl">Variables</span></div>
+    </div>
+    <button class="cta-btn" onclick="enterDashboard()">
+      Accéder au Système de Prédiction
+      <span class="cta-arrow">→</span>
+    </button>
+  </div>
+  <div class="scroll-hint"><div class="scroll-bar"></div>Défilement</div>
+  <div class="q-legend">
+    <div style="background:var(--q1)"></div><div style="background:var(--q2)"></div>
+    <div style="background:var(--q3)"></div><div style="background:var(--q4)"></div>
+    <div style="background:var(--q5)"></div>
+  </div>
+</div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="dashboard">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <svg class="topbar-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="7" fill="#131f35"/>
+        <path d="M16 3.5L19 12H28L21 17.5L24 26L16 21L8 26L11 17.5L4 12H13Z" fill="none" stroke="#c8923a" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="16" cy="16" r="3.2" fill="#c8923a" opacity=".9"/>
+        <circle cx="16" cy="16" r="1.4" fill="#131f35"/>
+      </svg>
+      <div>
+        <div class="topbar-title">Système ENCDM</div>
+        <div class="topbar-sub">Prédiction de Quintile · HCP Maroc</div>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <span class="tbadge gold">59,6% Exact</span>
+      <span class="tbadge">90% Adjacent</span>
+      <span class="tbadge">Gradient Boosting</span>
+    </div>
+    <button class="back-btn" onclick="goBack()">← Accueil</button>
+  </div>
+
+  <div class="dash-body">
+    <div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-ic">💰</div>
+          <div><div class="card-ttl">Dépenses Annuelles par Tête (DAP)</div><div class="card-sub">Montants en dirhams — structure budgétaire du ménage</div></div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this,'p-existence')">Existence</button>
+          <button class="tab" onclick="switchTab(this,'p-social')">Social</button>
+          <button class="tab" onclick="switchTab(this,'p-distinction')">Distinction</button>
+          <button class="tab" onclick="switchTab(this,'p-profil')">Profil du CM</button>
+        </div>
+        <div id="p-existence" class="tab-panel active">
+          <div class="field"><label>DAP Total (DH)</label><input type="number" id="DAP" value="10000" min="0"></div>
+          <div class="field"><label>Alimentation G1</label><input type="number" id="DAP_G1" value="4500" min="0"></div>
+          <div class="field"><label>Céréales G01</label><input type="number" id="DAP_G01" value="900" min="0"></div>
+          <div class="field"><label>Viandes G02</label><input type="number" id="DAP_G02" value="600" min="0"></div>
+          <div class="field"><label>Poissons G03</label><input type="number" id="DAP_G03" value="400" min="0"></div>
+          <div class="field"><label>Huiles G04</label><input type="number" id="DAP_G04" value="800" min="0"></div>
+          <div class="field"><label>Lait/Œufs G05</label><input type="number" id="DAP_G05" value="400" min="0"></div>
+          <div class="field"><label>Fruits G06</label><input type="number" id="DAP_G06" value="300" min="0"></div>
+          <div class="field"><label>Légumes G07</label><input type="number" id="DAP_G07" value="300" min="0"></div>
+          <div class="field"><label>Sucre G08</label><input type="number" id="DAP_G08" value="200" min="0"></div>
+          <div class="field"><label>Café/Thé G09</label><input type="number" id="DAP_G09" value="200" min="0"></div>
+          <div class="field"><label>Logement/Énergie G4</label><input type="number" id="DAP_G4" value="1500" min="0"></div>
+        </div>
+        <div id="p-social" class="tab-panel">
+          <div class="field"><label>Habillement G3</label><input type="number" id="DAP_G3" value="1200" min="0"></div>
+          <div class="field"><label>Enseignement G85</label><input type="number" id="DAP_G85" value="150" min="0"></div>
+          <div class="field"><label>Transport G7</label><input type="number" id="DAP_G7" value="600" min="0"></div>
+          <div class="field"><label>Boissons/Tabac G2</label><input type="number" id="DAP_G2" value="200" min="0"></div>
+          <div class="field"><label>Équipement G5</label><input type="number" id="DAP_G5" value="400" min="0"></div>
+          <div class="field"><label>Textile Maison G52</label><input type="number" id="DAP_G52" value="200" min="0"></div>
+          <div class="field"><label>Loisirs G8</label><input type="number" id="DAP_G8" value="200" min="0"></div>
+        </div>
+        <div id="p-distinction" class="tab-panel">
+          <div class="field"><label>Santé Totale G6</label><input type="number" id="DAP_G6" value="300" min="0"></div>
+          <div class="field"><label>Médicaments G61</label><input type="number" id="DAP_G61" value="200" min="0"></div>
+          <div class="field"><label>Hospitalisation G63</label><input type="number" id="DAP_G63" value="100" min="0"></div>
+          <div class="field"><label>Resto/Hôtels G9</label><input type="number" id="DAP_G9" value="200" min="0"></div>
+          <div class="field"><label>Restaurants G91</label><input type="number" id="DAP_G91" value="150" min="0"></div>
+          <div class="field"><label>Hôtels/Voyages G92</label><input type="number" id="DAP_G92" value="50" min="0"></div>
+        </div>
+        <div id="p-profil" class="tab-panel">
+          <div class="field"><label>Taille du Ménage</label><input type="number" id="taille_menage" value="4" min="1" max="20"></div>
+          <div class="field"><label>Âge du Chef de Ménage</label><input type="number" id="age_cm" value="45" min="16" max="98"></div>
+          <div class="field"><label>Milieu</label><select id="milieu"><option value="1">Urbain</option><option value="2">Rural</option></select></div>
+          <div class="field"><label>Sexe du CM</label><select id="sexe_cm"><option value="1">Homme</option><option value="2">Femme</option></select></div>
+          <div class="field"><label>Niveau Scolaire</label><select id="niveau_scolaire_cm"><option value="0">Sans instruction</option><option value="1">Préscolaire</option><option value="2">Primaire</option><option value="3">Collège</option><option value="4">Lycée</option><option value="5">Supérieur</option><option value="6">Autre</option></select></div>
+          <div class="field"><label>Type d'Activité</label><select id="type_activite_cm"><option value="1">Salarié</option><option value="2">Indépendant</option><option value="4">Aide familiale</option><option value="7">Femme au foyer</option><option value="8">Retraité</option><option value="9">Chômeur</option><option value="10">Étudiant</option></select></div>
+          <div class="field"><label>Secteur d'Activité</label><select id="secteur_activite_cm"><option value="0">Sans activité</option><option value="1">Agriculture</option><option value="2">Industrie</option><option value="3">BTP</option><option value="4">Commerce</option><option value="5">Services</option><option value="9">Autre</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-ic">📂</div>
+          <div><div class="card-ttl">Prédiction en Batch — Import CSV</div><div class="card-sub">Analysez plusieurs ménages simultanément</div></div>
+        </div>
+        <div class="stat-chips">
+          <div class="stat-chip"><div class="sc-v">15&thinsp;970</div><div class="sc-l">Ménages</div></div>
+          <div class="stat-chip"><div class="sc-v">5</div><div class="sc-l">Quintiles</div></div>
+          <div class="stat-chip"><div class="sc-v">48</div><div class="sc-l">Variables</div></div>
+        </div>
+        <div class="upload-zone">
+          <input type="file" id="csv-input" accept=".csv" onchange="handleCSV(this)">
+          <div class="upload-ico">📁</div>
+          <div class="upload-txt">Glisser un CSV ou cliquer pour parcourir</div>
+          <div class="upload-hint">Mêmes colonnes que le formulaire (DAP, DAP_G1…)</div>
+          <div class="upload-fname" id="csv-filename"></div>
+        </div>
+        <div style="text-align:center"><button class="sample-lnk" onclick="downloadSample()">↓ Télécharger un exemple CSV</button></div>
+        <div class="batch-res" id="batch-results">
+          <div class="batch-meta">
+            <div class="batch-cnt" id="batch-count"></div>
+            <button class="export-btn" onclick="exportResults()">↓ Exporter</button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="btbl">
+              <thead><tr><th>#</th><th>DAP</th><th>Taille</th><th>Milieu</th><th>Quintile</th><th>Confiance</th><th>Distribution</th></tr></thead>
+              <tbody id="batch-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="err-toast" id="error"></div>
+      </div>
+
+      <button class="predict-btn" id="predict-btn" onclick="predict()">
+        <div class="spin" id="spin"></div>
+        <span id="btn-lbl">Prédire le Quintile</span>
+      </button>
+    </div>
+
+    <div class="right-panel">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-orb">🔮</div>
+        <div class="empty-ttl">Résultat de prédiction</div>
+        <div class="empty-txt">Remplissez le formulaire et lancez la prédiction pour classer le ménage dans son quintile de dépenses.</div>
+      </div>
+      <div class="result-card" id="result">
+        <div class="result-hero">
+          <div class="result-accent" id="r-accent"></div>
+          <div class="result-qnum" id="r-num">Q1</div>
+          <div class="result-qlabel" id="r-label"></div>
+          <div class="result-qdesc" id="r-desc"></div>
+        </div>
+        <div class="conf-row">
+          <div class="ring-wrap">
+            <svg class="ring-svg" width="72" height="72" viewBox="0 0 72 72">
+              <circle class="ring-bg" cx="36" cy="36" r="28"/>
+              <circle class="ring-fill" id="ring-fill" cx="36" cy="36" r="28" stroke-dasharray="175.9" stroke-dashoffset="175.9"/>
+            </svg>
+            <div class="ring-lbl"><div class="ring-pct" id="ring-pct">—%</div><div class="ring-sub">conf.</div></div>
+          </div>
+          <div class="conf-info">
+            <div class="ci-ttl">Niveau de Confiance</div>
+            <div class="ci-val" id="ci-val">—</div>
+            <div class="ci-note" id="ci-note"></div>
+          </div>
+        </div>
+        <div class="prob-wrap">
+          <div class="prob-ttl">Distribution de Probabilité</div>
+          <div id="prob-bars"></div>
+        </div>
+      </div>
+      <div class="legend-card">
+        <div class="legend-ttl">Seuils de Dépenses — ENCDM 2014</div>
+        <div class="legend-row"><div class="legend-dot" style="background:var(--q1)"></div><span class="legend-name">Q1 — Précaire</span><span class="legend-range">&lt; 7 150 DH/an</span></div>
+        <div class="legend-row"><div class="legend-dot" style="background:var(--q2)"></div><span class="legend-name">Q2 — Vulnérable</span><span class="legend-range">7 150–9 964</span></div>
+        <div class="legend-row"><div class="legend-dot" style="background:var(--q3)"></div><span class="legend-name">Q3 — Intermédiaire</span><span class="legend-range">9 965–13 640</span></div>
+        <div class="legend-row"><div class="legend-dot" style="background:var(--q4)"></div><span class="legend-name">Q4 — Confort</span><span class="legend-range">13 640–20 394</span></div>
+        <div class="legend-row"><div class="legend-dot" style="background:var(--q5)"></div><span class="legend-name">Q5 — Aisé</span><span class="legend-range">&gt; 20 394 DH/an</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-footer">
+    Modèle Gradient Boosting · ENCDM 2014 HCP · Enquête Nationale sur la Consommation et les Dépenses des Ménages<br>
+    <span style="margin-top:4px;display:block">Précision exacte : 59,6% &nbsp;|&nbsp; Précision adjacente : 90,0% &nbsp;|&nbsp; 15 970 ménages d'entraînement</span>
+  </div>
+</div>
+
+<script>
+/* ── CANVAS BACKGROUND ── */
+(function(){
+  const canvas=document.getElementById('bg-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+  function initPts(){pts=[];const N=Math.floor(W*H/16000);for(let i=0;i<N;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.16,vy:(Math.random()-.5)*.16,r:Math.random()*1.4+.4,a:Math.random()});}
+  function drawStar(cx,cy,t){
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(t*.00028);
+    [[200,8],[130,5],[70,3]].forEach(([R,n],i)=>{
+      ctx.beginPath();
+      for(let k=0;k<n*2;k++){const a=k*Math.PI/n,r=k%2===0?R:R*.4;k===0?ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r):ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}
+      ctx.closePath();ctx.strokeStyle=`rgba(200,146,58,${.042-i*.012})`;ctx.lineWidth=.7;ctx.stroke();
+    });
+    ctx.restore();
+  }
+  function drawRings(cx,cy,t){
+    [340,240,155].forEach((r,i)=>{
+      ctx.beginPath();ctx.arc(cx,cy,r,t*.00013*(i%2?-1:1),t*.00013*(i%2?-1:1)+Math.PI*1.82);
+      ctx.strokeStyle=`rgba(29,112,112,${.048-i*.01})`;ctx.lineWidth=.55;ctx.stroke();
+    });
+  }
+  let t=0;
+  function frame(){
+    t++;ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#080e1c';ctx.fillRect(0,0,W,H);
+    drawRings(W*.63,H*.41,t);drawStar(W*.63,H*.41,t);
+    pts.forEach((p,i)=>{
+      for(let j=i+1;j<pts.length;j++){const q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d<155){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(28,46,74,${(1-d/155)*.55})`;ctx.lineWidth=.35;ctx.stroke();}}
+    });
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(200,146,58,${p.a*.5})`;ctx.fill();
+    });
+    const g=ctx.createLinearGradient(0,H-1,W,H-1);
+    g.addColorStop(0,'rgba(191,59,44,.55)');g.addColorStop(.25,'rgba(208,114,40,.55)');g.addColorStop(.5,'rgba(168,156,28,.55)');g.addColorStop(.75,'rgba(38,125,85,.55)');g.addColorStop(1,'rgba(32,96,160,.55)');
+    ctx.fillStyle=g;ctx.fillRect(0,H-2,W,2);
+    requestAnimationFrame(frame);
+  }
+  resize();initPts();frame();
+  window.addEventListener('resize',()=>{resize();initPts();});
+})();
+
+/* ── TRANSITIONS ── */
+document.body.style.overflow='hidden';
+function enterDashboard(){
+  document.getElementById('landing').classList.add('exit');
+  document.body.style.overflow='auto';
+  setTimeout(()=>{
+    document.getElementById('landing').style.display='none';
+    document.getElementById('dashboard').classList.add('visible');
+  },600);
+}
+function goBack(){
+  document.getElementById('dashboard').classList.remove('visible');
+  const l=document.getElementById('landing');
+  l.style.display='flex';l.classList.remove('exit');
+  document.body.style.overflow='hidden';
+}
+
+/* ── TABS ── */
+function switchTab(btn,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');document.getElementById(id).classList.add('active');
+}
+
+/* ── COLORS ── */
+const QC={Q1:'#bf3b2c',Q2:'#d07228',Q3:'#a89c1c',Q4:'#267d55',Q5:'#2060a0'};
+const QM={1:{label:'Q1 — Précaire',desc:"Dépenses < 7 150 DH/an/tête. Besoins d'existence non pleinement couverts.",note:'Extrêmes bien identifiés par le modèle'},2:{label:'Q2 — Vulnérable',desc:'Dépenses 7 150–9 964 DH/an/tête. Fragile face aux chocs économiques.',note:'Zone de transition — erreur adjacente possible'},3:{label:'Q3 — Intermédiaire',desc:'Dépenses 9 965–13 640 DH/an/tête. Classe moyenne basse émergente.',note:'Quintile le plus difficile à classifier'},4:{label:'Q4 — Confort',desc:'Dépenses 13 640–20 394 DH/an/tête. Besoins sociaux largement couverts.',note:'Zone de transition — erreur adjacente possible'},5:{label:'Q5 — Aisé',desc:'Dépenses > 20 394 DH/an/tête. Besoins de distinction sociale exprimés.',note:'Extrêmes bien identifiés par le modèle'}};
+
+/* ── PREDICT ── */
+async function predict(){
+  const btn=document.getElementById('predict-btn'),lbl=document.getElementById('btn-lbl'),sp=document.getElementById('spin');
+  btn.disabled=true;lbl.textContent='Calcul en cours…';sp.style.display='block';
+  document.getElementById('error').style.display='none';
+  const nIds=["DAP","DAP_G1","DAP_G01","DAP_G02","DAP_G03","DAP_G04","DAP_G05","DAP_G06","DAP_G07","DAP_G08","DAP_G09","DAP_G2","DAP_G3","DAP_G4","DAP_G5","DAP_G52","DAP_G6","DAP_G61","DAP_G63","DAP_G7","DAP_G8","DAP_G85","DAP_G9","DAP_G91","DAP_G92","taille_menage","age_cm"];
+  const cIds=["milieu","sexe_cm","niveau_scolaire_cm","type_activite_cm","secteur_activite_cm"];
+  const p={};
+  nIds.forEach(id=>p[id]=parseFloat(document.getElementById(id)?.value)||0);
+  cIds.forEach(id=>p[id]=parseFloat(document.getElementById(id).value));
+  try{
+    const r=await fetch("http://127.0.0.1:5000/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});
+    const d=await r.json();if(d.error)throw new Error(d.error);renderResult(d);
+  }catch(e){showErr(e.message);}
+  finally{btn.disabled=false;lbl.textContent='Prédire le Quintile';sp.style.display='none';}
+}
+
+function renderResult(data){
+  const q=data.quintile,color=data.color,m=QM[q],conf=data.probabilities[`Q${q}`],cp=Math.round(conf*100);
+  document.getElementById('empty-state').style.display='none';
+  const card=document.getElementById('result');
+  card.style.display='block';card.style.animation='none';card.offsetHeight;card.style.animation='slideUp .5s var(--ease-spring)';
+  document.getElementById('r-accent').style.background=color;
+  const rn=document.getElementById('r-num');rn.textContent=`Q${q}`;rn.style.color=color;
+  const rl=document.getElementById('r-label');rl.textContent=m.label;rl.style.color=color;
+  document.getElementById('r-desc').textContent=m.desc;
+  const circ=2*Math.PI*28;
+  document.getElementById('ring-fill').style.stroke=color;
+  document.getElementById('ring-fill').style.strokeDashoffset=circ*(1-conf);
+  document.getElementById('ring-pct').textContent=cp+'%';
+  const cv=document.getElementById('ci-val');
+  if(cp>=70){cv.textContent='Élevée';cv.style.color='#267d55';}
+  else if(cp>=45){cv.textContent='Modérée';cv.style.color='#d07228';}
+  else{cv.textContent='Faible';cv.style.color='#bf3b2c';}
+  document.getElementById('ci-note').textContent=m.note;
+  const container=document.getElementById('prob-bars');container.innerHTML='';
+  Object.entries(data.probabilities).forEach(([key,prob])=>{
+    const pct=(prob*100).toFixed(1),hl=key===`Q${q}`;
+    const row=document.createElement('div');row.className='prob-row';
+    row.innerHTML=`<span class="prob-q${hl?' hl':''}">${key}</span><div class="bar-trk"><div class="bar-fil" data-p="${pct}" style="background:${QC[key]};width:0%"></div></div><span class="prob-pct">${pct}%</span>`;
+    container.appendChild(row);
+  });
+  requestAnimationFrame(()=>container.querySelectorAll('.bar-fil').forEach(el=>el.style.width=el.dataset.p+'%'));
+}
+
+/* ── BATCH ── */
+let batchData=[];
+async function handleCSV(input){
+  const file=input.files[0];if(!file)return;
+  const fn=document.getElementById('csv-filename');fn.textContent='📎 '+file.name;fn.style.display='block';
+  document.getElementById('batch-results').style.display='none';
+  const btn=document.getElementById('predict-btn'),lbl=document.getElementById('btn-lbl');
+  btn.disabled=true;lbl.textContent='Analyse du CSV…';
+  const fd=new FormData();fd.append('file',file);
+  try{
+    const r=await fetch("http://127.0.0.1:5000/predict_batch",{method:"POST",body:fd});
+    const d=await r.json();if(d.error)throw new Error(d.error);
+    batchData=d.predictions;renderBatch(d.predictions,file);
+  }catch(e){showErr('Erreur batch : '+e.message);}
+  finally{btn.disabled=false;lbl.textContent='Prédire le Quintile';}
+}
+function renderBatch(preds,file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.split('\n').filter(l=>l.trim());
+    const hdrs=lines[0].split(',').map(h=>h.trim());
+    const gv=(row,col)=>{const i=hdrs.indexOf(col);return i>=0?(row[i]||'—'):'—';};
+    const tbody=document.getElementById('batch-tbody');tbody.innerHTML='';
+    preds.forEach((pred,i)=>{
+      const row=lines[i+1]?.split(',')||[];
+      const cf=(pred.probabilities[`Q${pred.quintile}`]*100).toFixed(0);
+      const mb=Object.entries(pred.probabilities).map(([q,p])=>`<div class="mini-r"><span class="mini-lbl">${q}</span><div class="mini-trk"><div class="mini-fil" style="width:${(p*100).toFixed(0)}%;background:${QC[q]}"></div></div></div>`).join('');
+      tbody.innerHTML+=`<tr><td style="color:var(--text-3);font-family:'DM Mono',monospace">${i+1}</td><td style="font-family:'DM Mono',monospace">${parseInt(gv(row,'DAP')).toLocaleString('fr-MA')}</td><td>${gv(row,'taille_menage')}</td><td>${gv(row,'milieu')==='1'?'Urbain':'Rural'}</td><td><span class="qpill" style="background:${pred.color}"><div class="qdot"></div>${pred.label}</span></td><td style="font-family:'DM Mono',monospace;color:${pred.color};font-weight:600">${cf}%</td><td><div class="mini-bars">${mb}</div></td></tr>`;
+    });
+    document.getElementById('batch-count').textContent=`${preds.length} ménage(s) analysé(s)`;
+    document.getElementById('batch-results').style.display='block';
+  };
+  reader.readAsText(file);
+}
+function showErr(msg){const el=document.getElementById('error');el.style.display='block';el.textContent='⚠ '+msg;}
+function downloadSample(){
+  const h=["DAP","DAP_G1","DAP_G01","DAP_G02","DAP_G03","DAP_G04","DAP_G05","DAP_G06","DAP_G07","DAP_G08","DAP_G09","DAP_G2","DAP_G3","DAP_G4","DAP_G5","DAP_G52","DAP_G6","DAP_G61","DAP_G63","DAP_G7","DAP_G8","DAP_G85","DAP_G9","DAP_G91","DAP_G92","taille_menage","age_cm","milieu","sexe_cm","niveau_scolaire_cm","type_activite_cm","secteur_activite_cm"].join(',');
+  const rows=["6000,3200,800,400,300,700,300,200,200,150,150,150,500,800,200,100,150,100,50,300,100,50,100,70,30,6,45,2,1,1,1,1","12000,5000,900,700,400,700,400,300,300,200,200,300,1500,2000,500,200,400,250,150,800,300,200,400,300,100,4,42,1,1,3,1,5","35000,9000,1200,2000,800,1200,800,700,700,400,400,800,4000,5000,1500,800,2500,1500,1000,4000,1500,1000,3000,2000,1000,3,50,1,1,5,1,5"];
+  const blob=new Blob([[h,...rows].join('\n')],{type:'text/csv'});
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:'exemple_menages.csv'});
+  a.click();URL.revokeObjectURL(a.href);
+}
+function exportResults(){
+  if(!batchData.length)return;
+  const rows=batchData.map((p,i)=>`${i+1},${p.quintile},"${p.label}",${Object.values(p.probabilities).join(',')}`);
+  const blob=new Blob([["index,quintile,label,P_Q1,P_Q2,P_Q3,P_Q4,P_Q5",...rows].join('\n')],{type:'text/csv'});
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:'resultats_predictions.csv'});
+  a.click();URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
