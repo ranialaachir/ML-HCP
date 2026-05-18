@@ -161,5 +161,64 @@ def predict_batch():
     except Exception as e:
         return jsonify({"error": str(e)}), 400
 
+artifact_v2  = joblib.load("model_gb_enrichi_v2.pkl")
+model_v2     = artifact_v2["model"]
+features_v2  = artifact_v2["feature_names"]
+
+def build_features_v2(data: dict) -> pd.DataFrame:
+    d   = data
+    dap = d["DAP"] + 1e-9
+    f   = {
+        # Coefficients budgétaires (identiques)
+        "CB_alimentation":    d["DAP_G1"]  / dap,
+        "CB_cereales":        d["DAP_G01"] / dap,
+        "CB_logement_energ":  d["DAP_G4"]  / dap,
+        "CB_transport":       d["DAP_G7"]  / dap,
+        "CB_restaurants":     d["DAP_G91"] / dap,
+        "CB_hotels_voyages":  d["DAP_G92"] / dap,
+        "CB_sante_priv":      d["DAP_G61"] / dap,
+        "CB_enseignement":    d["DAP_G85"] / dap,
+        "CB_habillement":     d["DAP_G3"]  / dap,
+        "indice_existence":   (d["DAP_G1"] + d["DAP_G4"]) / dap,
+        "indice_distinction": (d["DAP_G9"] + d["DAP_G6"]+ d["DAP_G7"]) / dap,
+        "Taille_ménage":      d["taille_menage"],
+        "Age_CM":             d["age_cm"],
+        "Milieu":             d["milieu"],
+        "Sexe_CM":            d["sexe_cm"],
+        # Features individus
+        "ratio_actifs":          d.get("ratio_actifs", 0),
+        "nb_diplomes_sup":       d.get("nb_diplomes_sup", 0),
+        "max_niveau_scolaire":   d.get("max_niveau_scolaire", 0),
+        "ratio_enfants":         d.get("ratio_enfants", 0),
+        "age_moyen":             d.get("age_moyen", d["age_cm"]),
+        "nb_enfants_scol":       d.get("nb_enfants_scol", 0),
+        "ratio_femmes":          d.get("ratio_femmes", 0.5),
+        # [NOUVEAU] Interactions
+        "inter_actifs_alim":  d.get("ratio_actifs", 0)  * (d["DAP_G1"] / dap),
+        "inter_diplome_dist": d.get("nb_diplomes_sup", 0)  * ((d["DAP_G9"]+d["DAP_G6"]+d["DAP_G7"]) / dap),
+        "inter_enfants_alim": d.get("ratio_enfants", 0) * (d["DAP_G1"] / dap),
+        "std_age":            d.get("std_age", 0),
+        "std_niveau":         d.get("std_niveau", 0),
+    }
+    return pd.DataFrame([f]).reindex(columns=features_v2, fill_value=0)
+
+@app.route("/predict_v2", methods=["POST"])
+def predict_v2():
+    try:
+        data     = request.get_json(force=True)
+        X        = build_features_v2(data)
+        quintile = int(model_v2.predict(X)[0])
+        probs    = model_v2.predict_proba(X)[0].tolist()
+        return jsonify({
+            "quintile":      quintile,
+            "label":         QUINTILE_LABELS[quintile]["label"],
+            "color":         QUINTILE_LABELS[quintile]["color"],
+            "description":   QUINTILE_LABELS[quintile]["description"],
+            "model":         "v2_enrichi",
+            "probabilities": {f"Q{i+1}": round(p, 3) for i, p in enumerate(probs)},
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

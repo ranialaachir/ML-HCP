@@ -10,7 +10,7 @@
     :root {
       --navy:#080e1c; --navy-mid:#0f1929; --navy-card:#131f35; --navy-brd:#1c2e4a;
       --gold:#c8923a; --gold-lt:#e6b468; --gold-dim:rgba(200,146,58,0.13);
-      --teal:#1d7070; --teal-lt:#28b5b5;
+      --teal:#1d7070; --teal-lt:#28b5b5; --teal-dim:rgba(29,112,112,0.13);
       --text-1:#edf1f9; --text-2:#8899b8; --text-3:#445068;
       --q1:#bf3b2c; --q2:#d07228; --q3:#a89c1c; --q4:#267d55; --q5:#2060a0;
       --ease-out:cubic-bezier(0.22,1,0.36,1); --ease-spring:cubic-bezier(0.34,1.56,0.64,1);
@@ -70,6 +70,7 @@
     .topbar-badges{display:flex;gap:.45rem;flex-wrap:wrap}
     .tbadge{font-size:.63rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:.27rem .6rem;border-radius:99px;background:var(--navy-card);border:1px solid var(--navy-brd);color:var(--text-2)}
     .tbadge.gold{background:var(--gold-dim);border-color:rgba(200,146,58,.3);color:var(--gold-lt)}
+    .tbadge.teal{background:var(--teal-dim);border-color:rgba(29,112,112,.3);color:var(--teal-lt)}
     .back-btn{font-size:.73rem;font-weight:500;color:var(--text-2);background:none;border:1px solid var(--navy-brd);padding:.33rem .75rem;border-radius:6px;cursor:pointer;transition:all .2s}
     .back-btn:hover{border-color:var(--gold);color:var(--gold-lt)}
 
@@ -85,25 +86,60 @@
     .card-ttl{font-size:.67rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
     .card-sub{font-size:.7rem;color:var(--text-3);margin-top:2px}
 
+    /* ═══ MODEL TOGGLE ═══ */
+    .model-toggle{display:flex;align-items:center;gap:.85rem;margin-bottom:1.3rem;padding:.85rem 1.1rem;background:rgba(8,14,28,.5);border:1px solid var(--navy-brd);border-radius:10px}
+    .model-toggle-label{font-size:.67rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);white-space:nowrap}
+    .toggle-pills{display:flex;gap:.33rem;flex:1}
+    .toggle-pill{flex:1;padding:.4rem .7rem;border-radius:7px;border:1px solid var(--navy-brd);background:transparent;color:var(--text-2);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .22s;text-align:center}
+    .toggle-pill.active-v1{background:var(--gold-dim);border-color:rgba(200,146,58,.4);color:var(--gold-lt)}
+    .toggle-pill.active-v2{background:var(--teal-dim);border-color:rgba(29,112,112,.4);color:var(--teal-lt)}
+    .toggle-pill:hover:not(.active-v1):not(.active-v2){border-color:rgba(255,255,255,.1);color:var(--text-1)}
+    .model-badge{font-size:.6rem;font-weight:700;padding:.18rem .45rem;border-radius:4px;letter-spacing:.06em;text-transform:uppercase;margin-left:.4rem}
+    .model-badge.v1{background:var(--gold-dim);color:var(--gold-lt);border:1px solid rgba(200,146,58,.25)}
+    .model-badge.v2{background:var(--teal-dim);color:var(--teal-lt);border:1px solid rgba(29,112,112,.25)}
+
+    /* V2 notice banner */
+    .v2-notice{display:none;margin-bottom:1rem;padding:.75rem 1rem;background:rgba(29,112,112,.08);border:1px solid rgba(29,112,112,.25);border-radius:9px;font-size:.74rem;color:var(--teal-lt);line-height:1.55}
+    .v2-notice strong{font-weight:700;color:#28b5b5}
+    .v2-notice.show{display:block;animation:fadeUp .35s var(--ease-out)}
+
     .tabs{display:flex;gap:.33rem;flex-wrap:wrap;margin-bottom:1.1rem}
     .tab{font-size:.69rem;font-weight:500;padding:.32rem .72rem;border-radius:99px;border:1px solid var(--navy-brd);background:transparent;color:var(--text-2);cursor:pointer;transition:all .2s}
     .tab.active,.tab:hover{background:var(--gold-dim);border-color:rgba(200,146,58,.3);color:var(--gold-lt)}
+    /* teal variant for v2 tab */
+    .tab.teal-tab.active,.tab.teal-tab:hover{background:var(--teal-dim);border-color:rgba(29,112,112,.3);color:var(--teal-lt)}
     .tab-panel{display:none}
     .tab-panel.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:.7rem}
+
+    /* v2 tab visibility */
+    .v2-only{display:none}
+    body.mode-v2 .v2-only{display:flex}
+    body.mode-v2 .v2-notice{display:block}
 
     .field{display:flex;flex-direction:column;gap:.3rem}
     .field label{font-size:.67rem;font-weight:500;color:var(--text-3);letter-spacing:.04em}
     .field input,.field select{background:rgba(8,14,28,.7);border:1px solid var(--navy-brd);border-radius:7px;padding:.44rem .63rem;color:var(--text-1);font-family:'DM Mono',monospace;font-size:.79rem;transition:border-color .2s,box-shadow .2s;width:100%}
     .field input:focus,.field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,146,58,.1)}
     .field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%23445068' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:1.8rem;cursor:pointer}
+    /* teal focus for v2 fields */
+    body.mode-v2 .v2-field input:focus,body.mode-v2 .v2-field select:focus{border-color:var(--teal-lt);box-shadow:0 0 0 3px rgba(29,112,112,.12)}
+    body.mode-v2 .v2-field label{color:var(--teal-lt);opacity:.8}
 
-    .predict-btn{width:100%;padding:.93rem;margin-top:.3rem;background:linear-gradient(135deg,var(--gold-lt) 0%,var(--gold) 55%,#9a6e22 100%);color:#080e1c;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:.03em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;transition:transform .2s var(--ease-out),box-shadow .2s;position:relative;overflow:hidden}
+    .predict-btn{width:100%;padding:.93rem;margin-top:.3rem;background:linear-gradient(135deg,var(--gold-lt) 0%,var(--gold) 55%,#9a6e22 100%);color:#080e1c;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:.03em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;transition:transform .2s var(--ease-out),box-shadow .2s,background .3s;position:relative;overflow:hidden}
     .predict-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent)}
     .predict-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(200,146,58,.3)}
     .predict-btn:active{transform:translateY(0)}
     .predict-btn:disabled{background:var(--navy-brd);color:var(--text-3);transform:none;box-shadow:none;cursor:not-allowed}
+    body.mode-v2 .predict-btn:not(:disabled){background:linear-gradient(135deg,#28b5b5 0%,var(--teal) 55%,#0f4545 100%);color:#fff}
+    body.mode-v2 .predict-btn:hover:not(:disabled){box-shadow:0 10px 30px rgba(29,112,112,.35)}
     .spin{width:14px;height:14px;border:2px solid rgba(0,0,0,.15);border-top-color:#080e1c;border-radius:50%;animation:spin .7s linear infinite;display:none}
+    body.mode-v2 .spin{border-top-color:#fff}
     @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* model indicator on result card */
+    .result-model-tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.22rem .55rem;border-radius:4px;margin-bottom:.6rem}
+    .result-model-tag.v1{background:var(--gold-dim);color:var(--gold-lt);border:1px solid rgba(200,146,58,.25)}
+    .result-model-tag.v2{background:var(--teal-dim);color:var(--teal-lt);border:1px solid rgba(29,112,112,.25)}
 
     .right-panel{position:sticky;top:calc(54px + 1.8rem)}
     .empty-state{background:var(--navy-card);border:1px solid var(--navy-brd);border-radius:14px;padding:2.4rem 1.5rem;text-align:center}
@@ -233,25 +269,48 @@
       </div>
     </div>
     <div class="topbar-badges">
-      <span class="tbadge gold">59,6% Exact</span>
+      <span class="tbadge gold" id="badge-exact">59,6% Exact</span>
       <span class="tbadge">90% Adjacent</span>
-      <span class="tbadge">Gradient Boosting</span>
+      <span class="tbadge" id="badge-model">Gradient Boosting v1</span>
     </div>
     <button class="back-btn" onclick="goBack()">← Accueil</button>
   </div>
 
   <div class="dash-body">
     <div>
+
+      <!-- ═══ MODEL SELECTOR ═══ -->
+      <div class="model-toggle">
+        <span class="model-toggle-label">Modèle</span>
+        <div class="toggle-pills">
+          <button class="toggle-pill active-v1" id="pill-v1" onclick="setModel('v1')">
+            v1 — Standard <span class="model-badge v1">27 features</span>
+          </button>
+          <button class="toggle-pill" id="pill-v2" onclick="setModel('v2')">
+            v2 — Enrichi <span class="model-badge v2">+ Composition</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- V2 notice -->
+      <div class="v2-notice" id="v2-notice">
+        <strong>Modèle v2 activé.</strong> Ce modèle utilise des informations sur la <strong>composition du ménage</strong> (ratio d'actifs, diplômes, enfants…) pour améliorer la précision. Remplissez l'onglet <em>Composition du Ménage</em> ci-dessous.
+      </div>
+
       <div class="card">
         <div class="card-hd">
           <div class="card-ic">💰</div>
           <div><div class="card-ttl">Dépenses Annuelles par Tête (DAP)</div><div class="card-sub">Montants en dirhams — structure budgétaire du ménage</div></div>
         </div>
-        <div class="tabs">
+        <div class="tabs" id="main-tabs">
           <button class="tab active" onclick="switchTab(this,'p-existence')">Existence</button>
           <button class="tab" onclick="switchTab(this,'p-social')">Social</button>
           <button class="tab" onclick="switchTab(this,'p-distinction')">Distinction</button>
           <button class="tab" onclick="switchTab(this,'p-profil')">Profil du CM</button>
+          <!-- V2 only tab -->
+          <button class="tab teal-tab v2-only" id="tab-composition" onclick="switchTab(this,'p-composition')">
+            Composition du Ménage
+          </button>
         </div>
         <div id="p-existence" class="tab-panel active">
           <div class="field"><label>DAP Total (DH)</label><input type="number" id="DAP" value="10000" min="0"></div>
@@ -293,6 +352,63 @@
           <div class="field"><label>Type d'Activité</label><select id="type_activite_cm"><option value="1">Salarié</option><option value="2">Indépendant</option><option value="4">Aide familiale</option><option value="7">Femme au foyer</option><option value="8">Retraité</option><option value="9">Chômeur</option><option value="10">Étudiant</option></select></div>
           <div class="field"><label>Secteur d'Activité</label><select id="secteur_activite_cm"><option value="0">Sans activité</option><option value="1">Agriculture</option><option value="2">Industrie</option><option value="3">BTP</option><option value="4">Commerce</option><option value="5">Services</option><option value="9">Autre</option></select></div>
         </div>
+
+        <!-- ═══ V2 COMPOSITION TAB ═══ -->
+        <div id="p-composition" class="tab-panel">
+          <!-- ratio_actifs -->
+          <div class="field v2-field">
+            <label>Ratio d'actifs <span style="opacity:.55">(actifs / taille)</span></label>
+            <input type="number" id="ratio_actifs" value="0.5" min="0" max="1" step="0.01">
+          </div>
+          <!-- nb_diplomes_sup -->
+          <div class="field v2-field">
+            <label>Nb. diplômés sup.</label>
+            <input type="number" id="nb_diplomes_sup" value="0" min="0" max="20">
+          </div>
+          <!-- max_niveau_scolaire -->
+          <div class="field v2-field">
+            <label>Niveau scolaire max.</label>
+            <select id="max_niveau_scolaire">
+              <option value="0">Sans instruction</option>
+              <option value="1">Préscolaire</option>
+              <option value="2">Primaire</option>
+              <option value="3">Collège</option>
+              <option value="4">Lycée</option>
+              <option value="5" selected>Supérieur</option>
+              <option value="6">Autre</option>
+            </select>
+          </div>
+          <!-- ratio_enfants -->
+          <div class="field v2-field">
+            <label>Ratio d'enfants <span style="opacity:.55">(&lt;15 ans / taille)</span></label>
+            <input type="number" id="ratio_enfants" value="0.25" min="0" max="1" step="0.01">
+          </div>
+          <!-- age_moyen -->
+          <div class="field v2-field">
+            <label>Âge moyen du ménage</label>
+            <input type="number" id="age_moyen" value="35" min="1" max="100">
+          </div>
+          <!-- nb_enfants_scol -->
+          <div class="field v2-field">
+            <label>Nb. enfants scolarisés</label>
+            <input type="number" id="nb_enfants_scol" value="1" min="0" max="15">
+          </div>
+          <!-- ratio_femmes -->
+          <div class="field v2-field">
+            <label>Ratio de femmes <span style="opacity:.55">(femmes / taille)</span></label>
+            <input type="number" id="ratio_femmes" value="0.5" min="0" max="1" step="0.01">
+          </div>
+          <!-- std_age -->
+          <div class="field v2-field">
+            <label>Écart-type des âges</label>
+            <input type="number" id="std_age" value="12" min="0" step="0.1">
+          </div>
+          <!-- std_niveau -->
+          <div class="field v2-field">
+            <label>Écart-type niveaux scolaires</label>
+            <input type="number" id="std_niveau" value="1.5" min="0" step="0.1">
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -309,7 +425,7 @@
           <input type="file" id="csv-input" accept=".csv" onchange="handleCSV(this)">
           <div class="upload-ico">📁</div>
           <div class="upload-txt">Glisser un CSV ou cliquer pour parcourir</div>
-          <div class="upload-hint">Mêmes colonnes que le formulaire (DAP, DAP_G1…)</div>
+          <div class="upload-hint" id="upload-hint-txt">Mêmes colonnes que le formulaire (DAP, DAP_G1…)</div>
           <div class="upload-fname" id="csv-filename"></div>
         </div>
         <div style="text-align:center"><button class="sample-lnk" onclick="downloadSample()">↓ Télécharger un exemple CSV</button></div>
@@ -343,6 +459,7 @@
       <div class="result-card" id="result">
         <div class="result-hero">
           <div class="result-accent" id="r-accent"></div>
+          <div id="r-model-tag" class="result-model-tag v1">Modèle v1</div>
           <div class="result-qnum" id="r-num">Q1</div>
           <div class="result-qlabel" id="r-label"></div>
           <div class="result-qdesc" id="r-desc"></div>
@@ -445,6 +562,27 @@ function goBack(){
   document.body.style.overflow='hidden';
 }
 
+/* ── MODEL TOGGLE ── */
+let currentModel = 'v1';
+
+function setModel(v) {
+  currentModel = v;
+  // pill styles
+  document.getElementById('pill-v1').className = 'toggle-pill' + (v==='v1' ? ' active-v1' : '');
+  document.getElementById('pill-v2').className = 'toggle-pill' + (v==='v2' ? ' active-v2' : '');
+  // body class drives CSS (.v2-only, v2-field colors, button gradient)
+  document.body.classList.toggle('mode-v2', v==='v2');
+  // topbar badge
+  document.getElementById('badge-model').textContent = v==='v1' ? 'Gradient Boosting v1' : 'Gradient Boosting v2';
+  document.getElementById('badge-model').className = 'tbadge ' + (v==='v2' ? 'teal' : '');
+  // upload hint
+  document.getElementById('upload-hint-txt').textContent = v==='v2'
+    ? 'CSV avec colonnes DAP + ratio_actifs, nb_diplomes_sup…'
+    : 'Mêmes colonnes que le formulaire (DAP, DAP_G1…)';
+  // btn label
+  document.getElementById('btn-lbl').textContent = 'Prédire le Quintile';
+}
+
 /* ── TABS ── */
 function switchTab(btn,id){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -454,30 +592,63 @@ function switchTab(btn,id){
 
 /* ── COLORS ── */
 const QC={Q1:'#bf3b2c',Q2:'#d07228',Q3:'#a89c1c',Q4:'#267d55',Q5:'#2060a0'};
-const QM={1:{label:'Q1 — Précaire',desc:"Dépenses < 7 150 DH/an/tête. Besoins d'existence non pleinement couverts.",note:'Extrêmes bien identifiés par le modèle'},2:{label:'Q2 — Vulnérable',desc:'Dépenses 7 150–9 964 DH/an/tête. Fragile face aux chocs économiques.',note:'Zone de transition — erreur adjacente possible'},3:{label:'Q3 — Intermédiaire',desc:'Dépenses 9 965–13 640 DH/an/tête. Classe moyenne basse émergente.',note:'Quintile le plus difficile à classifier'},4:{label:'Q4 — Confort',desc:'Dépenses 13 640–20 394 DH/an/tête. Besoins sociaux largement couverts.',note:'Zone de transition — erreur adjacente possible'},5:{label:'Q5 — Aisé',desc:'Dépenses > 20 394 DH/an/tête. Besoins de distinction sociale exprimés.',note:'Extrêmes bien identifiés par le modèle'}};
+const QM={
+  1:{label:'Q1 — Précaire',desc:"Dépenses < 7 150 DH/an/tête. Besoins d'existence non pleinement couverts.",note:'Extrêmes bien identifiés par le modèle'},
+  2:{label:'Q2 — Vulnérable',desc:'Dépenses 7 150–9 964 DH/an/tête. Fragile face aux chocs économiques.',note:'Zone de transition — erreur adjacente possible'},
+  3:{label:'Q3 — Intermédiaire',desc:'Dépenses 9 965–13 640 DH/an/tête. Classe moyenne basse émergente.',note:'Quintile le plus difficile à classifier'},
+  4:{label:'Q4 — Confort',desc:'Dépenses 13 640–20 394 DH/an/tête. Besoins sociaux largement couverts.',note:'Zone de transition — erreur adjacente possible'},
+  5:{label:'Q5 — Aisé',desc:'Dépenses > 20 394 DH/an/tête. Besoins de distinction sociale exprimés.',note:'Extrêmes bien identifiés par le modèle'}
+};
+
+/* ── COLLECT FORM DATA ── */
+function collectData() {
+  const nIds=["DAP","DAP_G1","DAP_G01","DAP_G02","DAP_G03","DAP_G04","DAP_G05","DAP_G06","DAP_G07","DAP_G08","DAP_G09","DAP_G2","DAP_G3","DAP_G4","DAP_G5","DAP_G52","DAP_G6","DAP_G61","DAP_G63","DAP_G7","DAP_G8","DAP_G85","DAP_G9","DAP_G91","DAP_G92","taille_menage","age_cm"];
+  const cIds=["milieu","sexe_cm","niveau_scolaire_cm","type_activite_cm","secteur_activite_cm"];
+  const p={};
+  nIds.forEach(id=>p[id]=parseFloat(document.getElementById(id)?.value)||0);
+  cIds.forEach(id=>p[id]=parseFloat(document.getElementById(id).value));
+  return p;
+}
+
+function collectDataV2() {
+  const p = collectData();
+  // Additional v2 fields
+  const v2Ids=["ratio_actifs","nb_diplomes_sup","max_niveau_scolaire","ratio_enfants","age_moyen","nb_enfants_scol","ratio_femmes","std_age","std_niveau"];
+  v2Ids.forEach(id=>{
+    const el=document.getElementById(id);
+    p[id]=el?parseFloat(el.value)||0:0;
+  });
+  return p;
+}
 
 /* ── PREDICT ── */
 async function predict(){
   const btn=document.getElementById('predict-btn'),lbl=document.getElementById('btn-lbl'),sp=document.getElementById('spin');
   btn.disabled=true;lbl.textContent='Calcul en cours…';sp.style.display='block';
   document.getElementById('error').style.display='none';
-  const nIds=["DAP","DAP_G1","DAP_G01","DAP_G02","DAP_G03","DAP_G04","DAP_G05","DAP_G06","DAP_G07","DAP_G08","DAP_G09","DAP_G2","DAP_G3","DAP_G4","DAP_G5","DAP_G52","DAP_G6","DAP_G61","DAP_G63","DAP_G7","DAP_G8","DAP_G85","DAP_G9","DAP_G91","DAP_G92","taille_menage","age_cm"];
-  const cIds=["milieu","sexe_cm","niveau_scolaire_cm","type_activite_cm","secteur_activite_cm"];
-  const p={};
-  nIds.forEach(id=>p[id]=parseFloat(document.getElementById(id)?.value)||0);
-  cIds.forEach(id=>p[id]=parseFloat(document.getElementById(id).value));
+
+  const isV2 = currentModel === 'v2';
+  const endpoint = isV2 ? 'http://127.0.0.1:5000/predict_v2' : 'http://127.0.0.1:5000/predict';
+  const payload  = isV2 ? collectDataV2() : collectData();
+
   try{
-    const r=await fetch("http://127.0.0.1:5000/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});
-    const d=await r.json();if(d.error)throw new Error(d.error);renderResult(d);
+    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d=await r.json();if(d.error)throw new Error(d.error);
+    renderResult(d, isV2 ? 'v2' : 'v1');
   }catch(e){showErr(e.message);}
   finally{btn.disabled=false;lbl.textContent='Prédire le Quintile';sp.style.display='none';}
 }
 
-function renderResult(data){
+function renderResult(data, modelVer){
   const q=data.quintile,color=data.color,m=QM[q],conf=data.probabilities[`Q${q}`],cp=Math.round(conf*100);
   document.getElementById('empty-state').style.display='none';
   const card=document.getElementById('result');
   card.style.display='block';card.style.animation='none';card.offsetHeight;card.style.animation='slideUp .5s var(--ease-spring)';
+  // model tag
+  const tag=document.getElementById('r-model-tag');
+  tag.textContent=modelVer==='v2'?'Modèle v2 — Enrichi':'Modèle v1 — Standard';
+  tag.className='result-model-tag '+(modelVer==='v2'?'v2':'v1');
+
   document.getElementById('r-accent').style.background=color;
   const rn=document.getElementById('r-num');rn.textContent=`Q${q}`;rn.style.color=color;
   const rl=document.getElementById('r-label');rl.textContent=m.label;rl.style.color=color;
@@ -509,6 +680,8 @@ async function handleCSV(input){
   document.getElementById('batch-results').style.display='none';
   const btn=document.getElementById('predict-btn'),lbl=document.getElementById('btn-lbl');
   btn.disabled=true;lbl.textContent='Analyse du CSV…';
+
+  // Batch uses v1 endpoint only (no /predict_batch_v2 exists in backend)
   const fd=new FormData();fd.append('file',file);
   try{
     const r=await fetch("http://127.0.0.1:5000/predict_batch",{method:"POST",body:fd});
@@ -552,3 +725,4 @@ function exportResults(){
 }
 </script>
 </body>
+</html>
