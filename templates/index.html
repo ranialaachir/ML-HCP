@@ -528,7 +528,7 @@ function renderBatch(preds,file){
       const row=lines[i+1]?.split(',')||[];
       const cf=(pred.probabilities[`Q${pred.quintile}`]*100).toFixed(0);
       const mb=Object.entries(pred.probabilities).map(([q,p])=>`<div class="mini-r"><span class="mini-lbl">${q}</span><div class="mini-trk"><div class="mini-fil" style="width:${(p*100).toFixed(0)}%;background:${QC[q]}"></div></div></div>`).join('');
-      tbody.innerHTML+=`<tr><td style="color:var(--text-3);font-family:'DM Mono',monospace">${i+1}</td><td style="font-family:'DM Mono',monospace">${parseInt(gv(row,'DAP')).toLocaleString('fr-MA')}</td><td>${gv(row,'taille_menage')}</td><td>${gv(row,'milieu')==='1'?'Urbain':'Rural'}</td><td><span class="qpill" style="background:${pred.color}"><div class="qdot"></div>${pred.label}</span></td><td style="font-family:'DM Mono',monospace;color:${pred.color};font-weight:600">${cf}%</td><td><div class="mini-bars">${mb}</div></td></tr>`;
+      tbody.innerHTML+=`<tr><td style="color:var(--text-3);font-family:'DM Mono',monospace">${i+1}</td><td style="font-family:'DM Mono',monospace">${parseInt(gv(row,'DAP')).toLocaleString('fr-MA')}</td><td>${gv(row,'taille_menage')}</td><td>${parseInt(gv(row,'milieu')) === 1 ? 'Urbain' : 'Rural'}</td><td><span class="qpill" style="background:${pred.color}"><div class="qdot"></div>${pred.label}</span></td><td style="font-family:'DM Mono',monospace;color:${pred.color};font-weight:600">${cf}%</td><td><div class="mini-bars">${mb}</div></td></tr>`;
     });
     document.getElementById('batch-count').textContent=`${preds.length} ménage(s) analysé(s)`;
     document.getElementById('batch-results').style.display='block';
